@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Stock Market Analysis Dashboard</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        /* Container and layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #1a2332;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        /* Input section */
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(50, 50, 93, 0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        /* Loading states */
+        .loading-container {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #666;
+            font-size: 18px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Error states */
+        .error-container {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .error-message {
+            color: #c33;
+            font-weight: 500;
+        }
+        
+        /* Stock header */
+        .stock-header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stock-header h2 {
+            font-size: 2.2em;
+            color: #1a2332;
+            margin: 0;
+        }
+        
+        .last-update {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+    <style>
+        /* Key metrics grid */
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a2332;
+        }
+        
+        /* Secondary metrics */
+        .secondary-metrics {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Value formatting classes */
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .neutral {
+            color: #95a5a6;
+        }
+        
+        .oversold {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+        
+        .overbought {
+            color: #27ae60;
+            font-weight: 700;
+        }
+        
+        /* Section styling */
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            color: #1a2332;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        
+        /* Tables */
+        .scrollable {
+            overflow-x: auto;
+            margin: -10px;
+            padding: 10px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .data-table thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .data-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .data-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Signal badges */
+        .bull {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .bear {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            input[type="text"], button {
+                width: 100%;
+            }
+            
+            .stock-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .key-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Advanced Stock Market Analysis Dashboard</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="ticker">Stock Symbol:</label>
+                <input type="text" id="ticker" placeholder="e.g., AAPL, MSFT" 
+                       onkeypress="if(event.key==='Enter')fetchStock()">
+                <button onclick="fetchStock()">Analyze Stock</button>
+            </div>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+    <script>
+        // Configuration and constants
+        const API_BASE_URL = "http://127.0.0.1:5000";
+        const LOADING_MESSAGES = [
+            'Fetching market data...',
+            'Analyzing historical patterns...',
+            'Calculating indicators...',
+            'Preparing your analysis...'
+        ];
+
+        // Utility functions for formatting
+        const formatCurrency = (value) => {
+            if (value === null || value === undefined) return 'N/A';
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            }).format(value);
+        };
+
+        const formatPercent = (value, decimals = 2) => {
+            if (value === null || value === undefined) return 'N/A';
+            const formatted = Number(value).toFixed(decimals);
+            const colorClass = value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral';
+            return `<span class="${colorClass}">${value > 0 ? '+' : ''}${formatted}%</span>`;
+        };
+
+        const formatNumber = (value, decimals = 2) => {
+            if (value === null || value === undefined) return 'N/A';
+            return Number(value).toFixed(decimals);
+        };
+
+        const formatVolume = (volume) => {
+            if (!volume) return 'N/A';
+            if (volume >= 1e9) return (volume / 1e9).toFixed(2) + 'B';
+            if (volume >= 1e6) return (volume / 1e6).toFixed(2) + 'M';
+            if (volume >= 1e3) return (volume / 1e3).toFixed(2) + 'K';
+            return volume.toString();
+        };
+
+        // Loading animation
+        let loadingInterval;
+        function showLoading() {
+            let index = 0;
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="loading-container">
+                <div class="spinner"></div>
+                <p class="loading-text">${LOADING_MESSAGES[0]}</p>
+            </div>`;
+            
+            loadingInterval = setInterval(() => {
+                index = (index + 1) % LOADING_MESSAGES.length;
+                const loadingText = resultDiv.querySelector('.loading-text');
+                if (loadingText) {
+                    loadingText.textContent = LOADING_MESSAGES[index];
+                }
+            }, 1500);
+        }
+
+        function hideLoading() {
+            if (loadingInterval) {
+                clearInterval(loadingInterval);
+                loadingInterval = null;
+            }
+        }
+
+        // Error display function
+        function showError(message) {
+            document.getElementById('result').innerHTML = `
+                <div class="error-container">
+                    <div class="error-icon">⚠️</div>
+                    <p class="error-message">${message}</p>
+                </div>`;
+        }
+
+        // Helper function to determine RSI class
+        function getRSIClass(rsi) {
+            if (rsi === null || rsi === undefined) return '';
+            if (rsi < 20) return 'oversold';
+            if (rsi > 80) return 'overbought';
+            return '';
+        }
+
+        // Main fetch function
+        async function fetchStock() {
+            const tickerInput = document.getElementById('ticker');
+            const ticker = tickerInput.value.trim().toUpperCase();
+            
+            // Enhanced validation
+            if (!ticker) {
+                showError('Please enter a valid ticker symbol');
+                tickerInput.focus();
+                return;
+            }
+            
+            if (!/^[A-Z]{1,5}$/.test(ticker)) {
+                showError('Invalid ticker format. Please use 1-5 letters (e.g., AAPL, MSFT)');
+                return;
+            }
+            
+            // Update input to uppercase
+            tickerInput.value = ticker;
+            
+            try {
+                showLoading();
+                
+                const response = await fetch(`${API_BASE_URL}/stock?ticker=${encodeURIComponent(ticker)}`);
+                const data = await response.json();
+                
+                hideLoading();
+                
+                if (!response.ok || data.error) {
+                    showError(data.error || 'Failed to fetch stock data');
+                                        return;
+                }
+                
+                renderStockData(data);
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Fetch error:', error);
+                showError('Network error. Please check your connection and try again.');
+            }
+        }
+
+        // Main render function
+        function renderStockData(data) {
+            const t = data.today;
+            
+            let html = `
+                <div class="stock-header">
+                    <h2>${data.ticker}</h2>
+                    <p class="last-update">Last Trading Day: ${t.date}</p>
+                </div>
+                
+                <div class="key-metrics">
+                    <div class="metric-card">
+                        <span class="metric-label">Close Price</span>
+                        <span class="metric-value">${formatCurrency(t.close)}</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Daily Return</span>
+                        <span class="metric-value">${formatPercent(t.daily_return)}</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Streak</span>
+                        <span class="metric-value ${t.streak > 0 ? 'positive' : 'negative'}">${t.streak} days</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">RSI(2)</span>
+                        <span class="metric-value ${getRSIClass(t.rsi2)}">${formatNumber(t.rsi2)}</span>
+                    </div>
+                </div>
+                
+                <div class="secondary-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">5-Day RSI Sum:</span>
+                        <span class="metric-value">${formatNumber(t.rsi_sum_5)}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">DeMark:</span>
+                        <span class="metric-value">${formatNumber(t.demark)}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">SMA(200):</span>
+                        <span class="metric-value">${formatCurrency(t.sma200)}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prior Month Close:</span>
+                        <span class="metric-value">${formatCurrency(t.prior_month_close)}</span>
+                    </div>
+                </div>`;
+            
+            // Add all sections
+            if (data.history && data.history.length) {
+                html += renderRecent(data.history);
+            }
+            
+            html += renderByGroup("Forward Returns by Streak", data.forward_returns_by_streak, data.start_date, "Streak", t.streak);
+            html += renderByGroup("Forward Returns by 5-Day RSI Sum", data.forward_returns_by_rsi_sum, data.start_date, "RSI Bin", t.rsi_sum_5);
+            html += renderByGroup("Forward Returns by DeMark", data.forward_returns_by_demark, data.start_date, "DeMark", t.demark);
+            
+            if (data.seasonality) {
+                html += renderSeasonality("Seasonality — Avg Returns (%)", data.seasonality.avg_returns, 
+                    data.seasonality.date_map, data.seasonality.counts, data.seasonality.today_daynum, false);
+                html += renderSeasonality("Seasonality — % Profitable", data.seasonality.pct_profitable, 
+                    data.seasonality.date_map, data.seasonality.counts, data.seasonality.today_daynum, true);
+            }
+            
+            if (data.signals_99d && data.signals_99d.length) {
+                html += render99DaySignals(data.signals_99d);
+            }
+            
+            if (data.signals_99d_stats) {
+                html += renderStrategyComparison(data.signals_99d_stats);
+            }
+            
+            document.getElementById('result').innerHTML = html;
+        }
+
+        // Render recent history
+        function renderRecent(history) {
+            let html = `<div class="section">
+                <h3>Recent Price History</h3>
+                <div class="scrollable">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Close</th>
+                                <th>Daily Return</th>
+                                <th>Streak</th>
+                                <th>RSI(2)</th>
+                                <th>5-Day RSI Sum</th>
+                                <th>DeMark</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            history.forEach(day => {
+                html += `<tr>
+                    <td>${day.date}</td>
+                    <td>${formatCurrency(day.close)}</td>
+                    <td>${formatPercent(day.daily_return)}</td>
+                    <td class="${day.streak > 0 ? 'positive' : 'negative'}">${day.streak}</td>
+                    <td class="${getRSIClass(day.rsi2)}">${formatNumber(day.rsi2)}</td>
+                    <td>${formatNumber(day.rsi_sum_5)}</td>
+                    <td>${day.demark}</td>
+                </tr>`;
+            });
+            
+            html += `</tbody></table></div></div>`;
+            return html;
+        }
+
+        // Render grouped returns
+        function renderByGroup(title, data, startDate, groupLabel, currentValue) {
+            let html = `<div class="section">
+                <h3>${title}</h3>
+                <p style="color: #666; margin-bottom: 15px;">Analysis from ${startDate} to present. Current ${groupLabel}: <strong>${currentValue}</strong></p>
+                <div class="scrollable">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>${groupLabel}</th>
+                                <th>Count</th>
+                                <th>1-Day</th>
+                                <th>3-Day</th>
+                                <th>5-Day</th>
+                                <th>10-Day</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            Object.entries(data).forEach(([group, returns]) => {
+                const isCurrentGroup = group == currentValue;
+                html += `<tr style="${isCurrentGroup ? 'background-color: #e3f2fd;' : ''}">
+                    <td><strong>${group}</strong></td>
+                    <td>${returns['1'] ? returns['1'].count : 0}</td>`;
+                
+                ['1', '3', '5', '10'].forEach(horizon => {
+                    const ret = returns[horizon];
+                    if (ret && ret.count > 0) {
+                        html += `<td>${formatPercent(ret.avg_return)} (${ret.pct_profitable}% win)</td>`;
+                    } else {
+                        html += `<td>N/A</td>`;
+                    }
+                });
+                
+                html += `</tr>`;
+            });
+            
+            html += `</tbody></table></div></div>`;
+            return html;
+        }
+
+        // Render seasonality
+        function renderSeasonality(title, data, dateMap, counts, todayNum, isPctProf) {
+            let html = `<div class="section">
+                <h3>${title}</h3>
+                <div class="scrollable">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Date</th>
+                                <th>Count</th>
+                                <th>1-Day</th>
+                                <th>3-Day</th>
+                                <th>5-Day</th>
+                                <th>10-Day</th>
+                                <th>15-Day</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            Object.entries(data).forEach(([daynum, returns]) => {
+                const isToday = parseInt(daynum) === todayNum;
+                const count = counts[daynum] || 0;
+                
+                html += `<tr style="${isToday ? 'background-color: #e3f2fd;' : ''}">
+                    <td><strong>${daynum}</strong></td>
+                    <td>${dateMap[daynum] || 'N/A'}</td>
+                    <td>${count}</td>`;
+                
+                ['1', '3', '5', '10', '15'].forEach(horizon => {
+                    const val = returns[horizon];
+                    if (val !== null && val !== undefined && count > 0) {
+                        if (isPctProf) {
+                            const pct = (val * 100).toFixed(0);
+                            html += `<td>${pct}%</td>`;
+                        } else {
+                            html += `<td>${formatPercent(val * 100)}</td>`;
+                        }
+                    } else {
+                        html += `<td>N/A</td>`;
+                    }
+                });
+                
+                html += `</tr>`;
+            });
+            
+            html += `</tbody></table></div></div>`;
+            return html;
+        }
+
+        // Render 99-day signals
+        function render99DaySignals(signals) {
+            let html = `<div class="section">
+                <h3>99-Day High Strategy Signals</h3>
+                <div class="scrollable">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Signal</th>
+                                <th>Close Price</th>
+                                <th>Return from Entry</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            signals.forEach(signal => {
+                const isBullish = signal.phase.toLowerCase().includes('bull');
+                html += `<tr>
+                    <td>${signal.date}</td>
+                    <td><span class="${isBullish ? 'bull' : 'bear'}">${signal.phase.toUpperCase()}</span></td>
+                    <td>${formatCurrency(signal.close)}</td>
+                    <td>${signal.bullish_return ? formatPercent(signal.bullish_return) : ''}</td>
+                </tr>`;
+            });
+            
+            html += `</tbody></table></div></div>`;
+            return html;
+        }
+
+        // Render strategy comparison
+        function renderStrategyComparison(stats) {
+            return `<div class="section">
+                <h3>Strategy Performance Comparison</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Strategy</th>
+                            <th>Total Return</th>
+                            <th>Max Drawdown</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>99-Day High Strategy</strong></td>
+                            <td>${formatPercent(stats.bullish_cum_return)}</td>
+                            <td>${formatPercent(stats.bullish_max_dd)}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Buy & Hold</strong></td>
+                            <td>${formatPercent(stats.buyhold_return)}</td>
+                            <td>${formatPercent(stats.buyhold_max_dd)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('ticker').focus();
+        });
+    </script>
+</body>
+</html>
